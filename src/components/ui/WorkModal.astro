@@ -1,0 +1,322 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { buttonVariants } from '@/lib/button';
+
+export interface WorkModalItem {
+  id: string;
+  title: string;
+  titleEn?: string;
+  summary: string;
+  outcome: string;
+  details: string[];
+  statusLabel: string;
+  liveUrl?: string;
+  repoUrl?: string;
+  stack: string[];
+  coverSrc: string;
+  coverAlt: string;
+  coverWidth: number;
+  coverHeight: number;
+}
+
+export interface Props {
+  items: WorkModalItem[];
+}
+
+const { items } = Astro.props;
+const serializedItems = JSON.stringify(items).replace(/</g, '\\u003c');
+const primaryBtnClass = buttonVariants({ variant: 'default' });
+const secondaryBtnClass = buttonVariants({ variant: 'secondary' });
+---
+
+<dialog
+  id="work-modal"
+  closedby="any"
+  dir="rtl"
+  data-lang="fa"
+  aria-labelledby="work-modal-title"
+  aria-describedby="work-modal-summary"
+  data-primary-btn={primaryBtnClass}
+  data-secondary-btn={secondaryBtnClass}
+  class="modal-sheet fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-card p-6 sm:p-8 text-card-foreground"
+>
+  <button
+    type="button"
+    data-modal-close
+    aria-label="بستن پنجره"
+    class="absolute top-4 end-4 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors duration-150"
+  >
+    <Icon name="close" class="size-4" />
+  </button>
+
+  <div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-1.5 pe-11 text-start">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2
+          id="work-modal-title"
+          class="text-xl font-semibold leading-snug text-foreground"
+        >
+        </h2>
+        <span
+          id="work-modal-title-en"
+          class="hidden text-sm text-muted-foreground"
+        >
+          <bdi dir="ltr"></bdi>
+        </span>
+        <span
+          id="work-modal-status"
+          role="status"
+          class="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
+        >
+        </span>
+      </div>
+      <p
+        id="work-modal-summary"
+        class="text-sm leading-relaxed text-muted-foreground"
+      >
+      </p>
+    </div>
+
+    <img
+      id="work-modal-cover"
+      src=""
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="aspect-[16/10] w-full rounded-xl border border-border object-cover"
+    />
+
+    <div class="flex flex-col gap-3 border-t border-border pt-4">
+      <p
+        id="work-modal-outcome"
+        class="text-sm font-medium leading-relaxed text-foreground"
+      >
+      </p>
+      <ul
+        id="work-modal-details"
+        class="hidden list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-muted-foreground"
+      >
+      </ul>
+    </div>
+
+    <ul
+      id="work-modal-stack"
+      aria-label="فناوری‌های به‌کاررفته"
+      class="hidden flex-wrap gap-2"
+    >
+    </ul>
+
+    <div
+      class="flex flex-wrap items-center justify-end gap-2.5 border-t border-border pt-4"
+    >
+      <a
+        id="work-modal-live"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[primaryBtnClass, 'hidden']}
+      >
+        <span>مشاهده وب‌سایت</span>
+        <Icon name="arrow-up-left" class="size-4" />
+      </a>
+      <a
+        id="work-modal-repo"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[secondaryBtnClass, 'hidden']}
+      >
+        <span>مشاهده مخزن گیت‌هاب</span>
+        <Icon name="arrow-up-left" class="size-4" />
+      </a>
+      <p
+        id="work-modal-upcoming"
+        class="hidden w-full text-start text-sm text-muted-foreground"
+      >
+        در حال آماده‌سازی نهایی برای انتشار عمومی
+      </p>
+    </div>
+  </div>
+</dialog>
+
+<script
+  id="work-modal-data"
+  type="application/json"
+  is:inline
+  set:html={serializedItems}
+/>
+
+<script>
+  import type { WorkModalItem } from '@/components/ui/WorkModal.astro';
+
+  const dialog = document.getElementById('work-modal') as HTMLDialogElement | null;
+  const dataEl = document.getElementById('work-modal-data');
+
+  if (dialog && dataEl?.textContent) {
+    const items: WorkModalItem[] = JSON.parse(dataEl.textContent);
+    const itemsById = new Map(items.map((item) => [item.id, item]));
+
+    const titleEl = document.getElementById('work-modal-title');
+    const titleEnWrap = document.getElementById('work-modal-title-en');
+    const titleEnBdi = titleEnWrap?.querySelector('bdi');
+    const statusEl = document.getElementById('work-modal-status');
+    const summaryEl = document.getElementById('work-modal-summary');
+    const coverEl = document.getElementById('work-modal-cover') as HTMLImageElement | null;
+    const outcomeEl = document.getElementById('work-modal-outcome');
+    const detailsEl = document.getElementById('work-modal-details');
+    const stackEl = document.getElementById('work-modal-stack');
+    const liveEl = document.getElementById('work-modal-live') as HTMLAnchorElement | null;
+    const repoEl = document.getElementById('work-modal-repo') as HTMLAnchorElement | null;
+    const upcomingEl = document.getElementById('work-modal-upcoming');
+
+    const primaryBtnClass = dialog.dataset.primaryBtn ?? '';
+    const secondaryBtnClass = dialog.dataset.secondaryBtn ?? '';
+
+    const isVerifiedHttps = (url?: string): url is string =>
+      typeof url === 'string' && url.startsWith('https://');
+
+    let supportsDisplayTransition: boolean | undefined;
+    const canTransitionDisplay = (): boolean => {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+      }
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return supportsDisplayTransition;
+    };
+
+    const supportsTopLayerExit = () =>
+      Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+
+    const closeModal = async () => {
+      if (!dialog.open) return;
+      if (!supportsTopLayerExit()) {
+        dialog.setAttribute('data-closing', '');
+        const animations = dialog.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 800)),
+          ]);
+        }
+        if (!dialog.hasAttribute('data-closing')) return;
+        dialog.removeAttribute('data-closing');
+      }
+      dialog.close();
+    };
+
+    const populateModal = (item: WorkModalItem) => {
+      if (titleEl) titleEl.textContent = item.title;
+      if (titleEnWrap && titleEnBdi) {
+        titleEnBdi.textContent = item.titleEn ?? '';
+        titleEnWrap.classList.toggle('hidden', !item.titleEn);
+      }
+      if (statusEl) statusEl.textContent = item.statusLabel;
+      if (summaryEl) summaryEl.textContent = item.summary;
+      if (coverEl) {
+        coverEl.src = item.coverSrc;
+        coverEl.alt = item.coverAlt;
+        coverEl.width = item.coverWidth;
+        coverEl.height = item.coverHeight;
+      }
+      if (outcomeEl) outcomeEl.textContent = item.outcome;
+
+      if (detailsEl) {
+        detailsEl.replaceChildren(
+          ...item.details.map((text) => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            return li;
+          }),
+        );
+        detailsEl.classList.toggle('hidden', item.details.length === 0);
+      }
+
+      if (stackEl) {
+        stackEl.replaceChildren(
+          ...item.stack.map((tech) => {
+            const li = document.createElement('li');
+            li.className = 'rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground';
+            const bdi = document.createElement('bdi');
+            bdi.dir = 'ltr';
+            bdi.textContent = tech;
+            li.appendChild(bdi);
+            return li;
+          }),
+        );
+        stackEl.classList.toggle('hidden', item.stack.length === 0);
+        stackEl.classList.toggle('flex', item.stack.length > 0);
+      }
+
+      const hasLive = isVerifiedHttps(item.liveUrl);
+      const hasRepo = isVerifiedHttps(item.repoUrl);
+
+      if (liveEl) {
+        liveEl.href = hasLive ? item.liveUrl! : '#';
+        liveEl.className = hasLive ? primaryBtnClass : 'hidden';
+      }
+      if (repoEl) {
+        repoEl.href = hasRepo ? item.repoUrl! : '#';
+        repoEl.className = hasRepo
+          ? hasLive
+            ? secondaryBtnClass
+            : primaryBtnClass
+          : 'hidden';
+      }
+      if (upcomingEl) {
+        upcomingEl.classList.toggle('hidden', hasLive || hasRepo);
+      }
+    };
+
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as Element | null)?.closest<HTMLElement>('[data-work-open]');
+      if (!trigger) return;
+
+      const workId = trigger.dataset.workOpen;
+      const item = workId ? itemsById.get(workId) : undefined;
+      if (!item) return;
+
+      event.preventDefault();
+      const rect = trigger.getBoundingClientRect();
+      const ox = event.clientX || rect.left + rect.width / 2;
+      const oy = event.clientY || rect.top + rect.height / 2;
+      dialog.style.setProperty('--origin-x', `${Math.round(ox - innerWidth / 2)}px`);
+      dialog.style.setProperty('--origin-y', `${Math.round(oy - innerHeight / 2)}px`);
+      dialog.removeAttribute('data-closing');
+
+      populateModal(item);
+      dialog.showModal();
+    });
+
+    dialog.querySelector('[data-modal-close]')?.addEventListener('click', () => {
+      closeModal();
+    });
+
+    dialog.addEventListener('cancel', (event) => {
+      if (!supportsTopLayerExit()) {
+        event.preventDefault();
+        closeModal();
+      }
+    });
+
+    // Safari fallback for declarative closedby="any" light-dismiss.
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) closeModal();
+      });
+    }
+  }
+</script>

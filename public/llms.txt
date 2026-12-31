@@ -1,0 +1,18 @@
+# Behnam (بهنام)
+
+> Software Engineer (مهندس نرم‌افزار). Personal portfolio hosted at https://behnamdev.ir (domain address only, not a brand or company name). Builds server-rendered web storefronts, e-commerce platforms, and open-source Linux utilities.
+
+## Contact
+
+- Website: https://behnamdev.ir
+- Telegram: https://t.me/ibehnam
+- LinkedIn: https://www.linkedin.com/in/behnam-heydarian
+- GitHub: https://github.com/ibehii
+- Email: behii@tutanota.com
+
+## Selected Software Work
+
+- [Ruby Beans (روبی بینز)](https://rubybeans.com): Online store for specialty coffee built with Django, Python, and Tailwind CSS v4, featuring server-rendered pages, structured SEO metadata, and an RTL checkout workflow.
+- [Ruby Home Tools (روبی هوم تولز)](https://rubyhometools.com): Home tools and equipment storefront built with Django and Tailwind CSS v4, focused on organized catalog navigation, fast mobile page loads, and low client-side payload.
+- [Anahita Wallpaper Changer / wchanger (آناهیتا)](https://github.com/ibehii/Wallpaper-changer): MIT-licensed, zero-dependency Linux multi-monitor wallpaper daemon and CLI written in Python with systemd integration, support for 6 desktop environments, a companion GNOME Shell 45-48 extension, and 244 automated tests.
+- Omid Sport (امید اسپرت): Sporting goods e-commerce storefront built with Django, Tailwind CSS v4, and Lenis (launching soon).

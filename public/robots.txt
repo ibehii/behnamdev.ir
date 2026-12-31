@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://behnamdev.ir/sitemap-index.xml

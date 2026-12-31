@@ -1,0 +1,45 @@
+---
+export interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  data-wireframe-globe
+  aria-hidden="true"
+  class:list={[
+    'relative block h-52 overflow-hidden text-foreground select-none sm:h-60',
+    className,
+  ]}
+>
+  <canvas
+    class="absolute inset-x-0 top-0 mx-auto block cursor-grab touch-pan-y opacity-0 transition-opacity duration-700"
+  ></canvas>
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[var(--surface-subtle)] to-transparent"
+  ></div>
+</div>
+
+<script>
+  const containers = document.querySelectorAll<HTMLElement>('[data-wireframe-globe]');
+
+  if (containers.length > 0) {
+    const loader = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const el = entry.target as HTMLElement;
+          loader.unobserve(el);
+          import('@/lib/globe').then(({ mountWireframeGlobe }) => {
+            mountWireframeGlobe(el);
+          });
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+
+    containers.forEach((el) => loader.observe(el));
+  }
+</script>

@@ -1,0 +1,166 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { siteConfig } from '@/data/site';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  works?: CollectionEntry<'work'>[];
+}
+
+const {
+  title = siteConfig.seo.title,
+  description = siteConfig.seo.description,
+  canonicalPath = '/',
+  noindex = false,
+  works = [],
+} = Astro.props;
+
+const csp = [
+  "default-src 'none'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "base-uri 'self'",
+  "form-action 'none'",
+  "object-src 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+const canonicalUrl = new URL(canonicalPath, siteConfig.url).toString();
+const ogImageUrl = new URL('/og.png', siteConfig.url).toString();
+const ogImageAlt = `${siteConfig.person.nameFa}، ${siteConfig.person.roleFa}`;
+const robotsContent = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1';
+
+const sameAs = [
+  siteConfig.socials.github,
+  siteConfig.socials.linkedin,
+  siteConfig.socials.telegram,
+].filter((url) => url.startsWith('https://'));
+
+const workListItems = works.map((entry, idx) => {
+  const {
+    title: workTitle,
+    titleEn,
+    summary,
+    liveUrl,
+    repoUrl,
+    stack,
+  } = entry.data;
+
+  if (repoUrl) {
+    return {
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'SoftwareSourceCode',
+        name: workTitle,
+        ...(titleEn ? { alternateName: titleEn } : {}),
+        description: summary,
+        codeRepository: repoUrl,
+        url: liveUrl ?? repoUrl,
+        programmingLanguage: stack,
+        author: { '@id': 'https://behnamdev.ir/#person' },
+      },
+    };
+  }
+
+  return {
+    '@type': 'ListItem',
+    position: idx + 1,
+    item: {
+      '@type': liveUrl ? 'WebSite' : 'CreativeWork',
+      name: workTitle,
+      ...(titleEn ? { alternateName: titleEn } : {}),
+      description: summary,
+      url: liveUrl ?? 'https://behnamdev.ir/#work',
+      author: { '@id': 'https://behnamdev.ir/#person' },
+    },
+  };
+});
+
+const schemaGraph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      '@id': 'https://behnamdev.ir/#profilepage',
+      url: 'https://behnamdev.ir/',
+      name: siteConfig.seo.title,
+      description: siteConfig.seo.description,
+      inLanguage: 'fa-IR',
+      isPartOf: { '@id': 'https://behnamdev.ir/#website' },
+      mainEntity: { '@id': 'https://behnamdev.ir/#person' },
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://behnamdev.ir/#person',
+      name: siteConfig.person.nameFa,
+      alternateName: siteConfig.person.nameEn,
+      jobTitle: siteConfig.person.roleFa,
+      description: siteConfig.person.bioShortFa,
+      url: 'https://behnamdev.ir/',
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://behnamdev.ir/#website',
+      url: 'https://behnamdev.ir/',
+      name: siteConfig.person.nameFa,
+      inLanguage: 'fa-IR',
+      author: { '@id': 'https://behnamdev.ir/#person' },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': 'https://behnamdev.ir/#work-list',
+      name: 'سوابق کاری',
+      itemListElement: workListItems,
+    },
+  ],
+};
+
+const safeJsonLd = JSON.stringify(schemaGraph).replace(/</g, '\\u003c');
+---
+
+<meta charset="utf-8" />
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="format-detection" content="telephone=no" />
+<link
+  rel="preload"
+  href="/fonts/Vazirmatn-VariableFont_wght.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robotsContent} />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<meta property="og:type" content="profile" />
+<meta property="og:locale" content={siteConfig.ogLocale} />
+<meta property="og:site_name" content={siteConfig.person.nameFa} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogImageAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+{!noindex && <script is:inline type="application/ld+json" set:html={safeJsonLd} />}

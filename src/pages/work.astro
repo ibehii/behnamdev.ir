@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import WorkSection from '@/components/sections/WorkSection.astro';
+import { siteConfig } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const works = (await getCollection('work')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<BaseLayout
+  title={`سوابق کاری | ${siteConfig.person.nameFa}`}
+  description="فهرست کامل پروژه‌هایی که بهنام طراحی، پیاده‌سازی و منتشر کرده است."
+  canonicalPath="/work"
+  works={works}
+>
+  <WorkSection entries={works} full />
+</BaseLayout>

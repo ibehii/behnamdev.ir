@@ -1,0 +1,29 @@
+---
+import { buttonVariants } from '@/lib/button';
+import { siteConfig } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title={`صفحه پیدا نشد | ${siteConfig.person.nameFa}`}
+  description="صفحه مورد نظر در این نشانی وجود ندارد."
+  canonicalPath="/404"
+  noindex={true}
+  showNav={false}
+>
+  <section class="flex min-h-[75dvh] items-center py-24">
+    <div class="mx-auto w-full max-w-[72rem] px-5 sm:px-8">
+      <h1 class="max-w-2xl text-3xl font-semibold tracking-tight text-foreground leading-tight sm:text-5xl">
+        ۴۰۴: صفحه مورد نظر پیدا نشد
+      </h1>
+      <p class="mt-4 max-w-[50ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+        نشانی واردشده وجود ندارد یا جابه‌جا شده است. می‌توانید به صفحه اصلی بازگردید و سوابق کاری را مشاهده کنید.
+      </p>
+      <div class="mt-8">
+        <a href="/" class={buttonVariants({ variant: 'default' })}>
+          بازگشت به صفحه اصلی
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

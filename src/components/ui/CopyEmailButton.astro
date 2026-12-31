@@ -1,0 +1,65 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { buttonVariants } from '@/lib/button';
+
+export interface Props {
+  email: string;
+  compact?: boolean;
+}
+
+const { email, compact = false } = Astro.props;
+const defaultLabel = compact ? 'کپی' : 'کپی آدرس ایمیل';
+const copiedLabel = compact ? 'کپی شد' : 'ایمیل کپی شد';
+---
+
+<button
+  type="button"
+  data-copy-email={email}
+  data-copy-default={defaultLabel}
+  data-copy-done={copiedLabel}
+  class={buttonVariants({
+    variant: 'secondary',
+    size: compact ? 'sm' : 'default',
+    className: compact ? 'shrink-0 px-3.5 gap-1.5' : 'min-h-11 px-4 gap-2',
+  })}
+>
+  <span class="copy-icon-stack relative grid size-4 place-items-center">
+    <span class="copy-icon-default col-start-1 row-start-1 inline-flex items-center text-muted-foreground">
+      <Icon name="copy" class="size-4" />
+    </span>
+    <span class="copy-icon-done col-start-1 row-start-1 inline-flex items-center text-[var(--accent-blue)]">
+      <Icon name="check" class="size-4" />
+    </span>
+  </span>
+  <span data-copy-label aria-live="polite">{defaultLabel}</span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+    const email = btn.dataset.copyEmail;
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+    if (!email || !label) return;
+
+    const defaultLabel = btn.dataset.copyDefault ?? 'کپی آدرس ایمیل';
+    const doneLabel = btn.dataset.copyDone ?? 'ایمیل کپی شد';
+
+    let timer: number | undefined;
+    btn.addEventListener('click', () => {
+      if (!navigator.clipboard?.writeText) return;
+      navigator.clipboard.writeText(email).then(
+        () => {
+          btn.dataset.copied = 'true';
+          label.textContent = doneLabel;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            delete btn.dataset.copied;
+            label.textContent = defaultLabel;
+          }, 2200);
+        },
+        () => {
+          delete btn.dataset.copied;
+        },
+      );
+    });
+  });
+</script>
